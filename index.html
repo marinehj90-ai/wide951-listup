@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>와이드 폼팩터 951 · 작업영역 리스트업</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>body{margin:0;padding:16px;background:#F5F5F5}.dash-select{font:inherit;font-size:12px;padding:6px 8px;border-radius:6px;border:1px solid #D0D0D0;background:#fff}</style>
+</head>
+<body>
+<script>
+window.dash = (function () {
+  var src = {}, calcs = {}, draws = {};
+  function run(n) { var fn = draws[n]; if (!fn) return; document.querySelectorAll('[data-draw="' + n + '"]').forEach(function (el) { fn(el); }); }
+  return {
+    data: function (n) { return src[n] || { status: 'loading', data: [] }; },
+    calc: function (n, o) { calcs[n] = o; },
+    draw: function (n, fn) { if (fn) draws[n] = fn; run(n); },
+    setLink: function (id) { history.replaceState(null, '', '#' + id); },
+    _load: function (n, rows) {
+      src[n] = { status: 'ok', data: rows };
+      Object.keys(calcs).forEach(function (k) { var c = calcs[k]; src[k] = { status: 'ok', data: c.fn.apply(null, c.inputs.map(function (i) { return src[i].data; })) }; });
+      Object.keys(draws).forEach(run);
+    },
+    _fail: function (n) { src[n] = { status: 'error', data: [] }; Object.keys(draws).forEach(run); }
+  };
+})();
+</script>
+<style>
+.fx{--fx-font:Pretendard,"Pretendard Variable",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-family:var(--fx-font);color:#212529;display:flex;align-items:flex-start;gap:0;background:#EDEDED;border:1px solid #DADADA;border-radius:12px;overflow:hidden;container-type:inline-size;min-height:640px}
+.fx *{box-sizing:border-box}
+.fx-side{flex:0 0 232px;align-self:stretch;background:#fff;border-right:1px solid #E6E6E6;padding:12px 8px;position:sticky;top:0;max-height:100vh;overflow:auto}
+.fx-side-h{font-size:11px;font-weight:600;color:#8C8C8C;letter-spacing:.02em;margin:4px 8px 8px}
+.fx-nav{display:flex;flex-direction:column;gap:1px}
+.fx-nav-i{font:inherit;display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;border:0;background:transparent;padding:7px 8px;border-radius:6px;cursor:pointer;color:#333;font-size:13px}
+.fx-nav-i:hover{background:#F2F2F2}
+.fx-nav-i[aria-selected="true"]{background:#E5F4FF;color:#0C8CE9}
+.fx-nav-c{flex:0 0 38px;font-weight:700;font-size:12px;color:#8C8C8C}
+.fx-nav-i[aria-selected="true"] .fx-nav-c{color:#0C8CE9}
+.fx-nav-t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fx-nav-l{margin-left:auto;flex:none;align-self:center;font-size:10px;font-weight:600;line-height:1;padding:3px 6px;border-radius:4px;background:#F1F3F5;color:#868E96}
+.fx-nav-l.l-ko{background:#FFF0E0;color:#D9480F}
+.fx-nav-l.l-cn{background:#FFE3E3;color:#C92A2A}
+@container (max-width: 760px){.fx-nav-l{display:none}}
+.fx-main{flex:1;min-width:0;padding:16px 20px 28px}
+.fx-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.fx-crumb{font-size:12px;color:#7A7A7A}
+.fx-pager{display:flex;gap:6px}
+.fx-pg{font:inherit;font-size:12px;padding:6px 12px;border-radius:6px;border:1px solid #D0D0D0;background:#fff;color:#333;cursor:pointer}
+.fx-pg:disabled{opacity:.4;cursor:default}
+.fx-flabel{font-size:12px;color:#7A7A7A;margin:0 0 6px}
+.fx-box{background:#18191C;border-radius:16px;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;color:#fff;border-left:6px solid #3A3D42;margin-bottom:12px}
+.fx-eye{color:#FF8A3D;font-size:12px;font-weight:600;margin:0 0 8px}
+.fx-ttl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fx-no{font-size:44px;font-weight:800;color:#5C6068;line-height:1}
+.fx-name{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.fx-chip{display:inline-flex;flex-direction:column;background:#3A3D42;border-radius:8px;padding:6px 12px;line-height:1.2}
+.fx-chip b{font-size:20px;font-weight:700}
+.fx-chip small{font-size:11px;color:#CED4DA;margin-top:2px}
+.fx-chip small b{font-size:11px}
+.fx-sum{color:#DEE2E6;font-size:13px;margin:12px 0 0;white-space:pre-wrap}
+.fx-stats{display:flex;gap:8px;flex-wrap:wrap}
+.fx-stat{width:96px;border-radius:8px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.fx-stat span{font-size:11px;font-weight:600}
+.fx-stat b{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.fx-stat.st-o,.fx-stat.st-a{display:none}.st-d{background:#2F9E44}.st-u{background:#3A3D42}
+.st-p{background:#0CA678}.st-p2{background:#38D9A9;color:#0B3B2E}
+.fx-notice{background:#FFF9DB;border:1px solid #FFE066;color:#7A5B00;border-radius:8px;padding:10px 14px;font-size:13px;margin:0 0 12px}
+.fx-notice b{margin-right:8px}
+.fx-tw{overflow-x:auto;background:#fff;border:1px solid #E1E1E1;border-radius:10px}
+.fx-t{border-collapse:collapse;font-size:13px;min-width:1500px;width:100%}
+.fx-tp{min-width:1100px}
+.fx-t th{background:#F1F3F5;color:#495057;font-weight:600;text-align:left;padding:12px;border-bottom:1px solid #DEE2E6;white-space:nowrap;font-size:13px}
+.fx-t th.fx-thb{background:#FFF0E0}
+.fx-t td{padding:14px 12px;border-bottom:1px solid #E9ECEF;vertical-align:top}
+.fx-t tbody tr:last-child td{border-bottom:0}
+.fx-no-c{color:#ADB5BD;font-size:12px;white-space:nowrap}
+.fx-area{font-size:18px;font-weight:700;letter-spacing:-.01em;min-width:190px}
+.fx-sub{color:#868E96;font-size:12px;margin-top:6px;max-width:220px}
+.fx-bcell{background:#FFF8F0;min-width:170px}
+.fx-badges{display:flex;flex-direction:column;gap:6px}
+.fx-bd{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;padding:2px 0;white-space:nowrap}
+.fx-bd::before{content:"";flex:none;box-sizing:border-box;width:9px;height:9px;border-radius:50%;background:currentColor}
+.b-oo{color:#E8590C}.b-ao{color:#1E3A8A}
+.b-q{color:#868E96}.b-q::before{background:none;border:1.5px dashed #ADB5BD}
+.b-x{color:#868E96}.b-r{color:#6741D9}.b-k{color:#495057}
+.b-p{color:#0CA678}
+.fx-mall{color:#495057;font-size:12px;max-width:120px}
+.fx-img{display:block;padding:0;border:1px solid #E9ECEF;border-radius:6px;background:#fff;cursor:zoom-in;overflow:hidden}
+.fx-img img{display:block;width:100%;height:auto}
+.fx-i375.fx-img,.fx-i951.fx-img,.fx-thumb.fx-img{max-height:460px}
+.fx-i375{width:130px}.fx-i951{width:360px}
+.fx-none{display:flex;align-items:center;justify-content:center;color:#ADB5BD;font-size:12px;border:1px dashed #DEE2E6;border-radius:6px;background:#FAFAFA;height:120px}
+.fx-i375.fx-none{width:130px;height:260px}.fx-i951.fx-none{width:360px;height:250px}
+.fx-tag{display:inline-block;font-size:12px;font-weight:700;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.j-need{background:#FFF4E6;color:#D9480F}.j-pub{background:#E6FCF5;color:#087F5B}.j-keep{background:#F1F3F5;color:#495057}.j-rep{background:#F3F0FF;color:#6741D9}.j-wait{background:#F8F9FA;color:#868E96;border:1px solid #DEE2E6}
+.s-done{background:#2F9E44;color:#fff}.s-ing{background:#1971C2;color:#fff}.s-pubok{background:#0CA678;color:#fff}.s-keep{background:#E9ECEF;color:#495057}.s-wait{background:#fff;color:#868E96;border:1px solid #CED4DA}.s-no{background:#F1F3F5;color:#868E96}
+.fx-snote{display:block;font-size:11px;margin-top:6px;font-weight:600}
+.n-pub{color:#0CA678}.n-hold{color:#868E96}
+.fx-new{display:inline-block;margin-top:6px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;background:#38D9A9;color:#0B3B2E;white-space:nowrap}
+.fx-kind{display:inline-block;font-size:11px;font-weight:700;line-height:1;padding:4px 7px;border-radius:4px;margin-bottom:6px;white-space:nowrap}
+.ki-a{background:#F1F3F5;color:#495057}.ki-t{background:#E8590C;color:#fff}
+.fx-tobes{display:flex;flex-direction:column;gap:6px;margin-top:12px;padding-top:10px;border-top:1px dashed #F0C9A8}
+.fx-tobe{display:flex;flex-direction:column;gap:2px;background:#E8590C;color:#fff;text-decoration:none;border-radius:8px;padding:8px 12px;box-shadow:0 2px 0 #C2410C;min-width:170px;max-width:240px}
+.fx-tobe small{font-size:10px;font-weight:600;opacity:.85}
+.fx-tobe span{font-size:13px;font-weight:700;line-height:1.3}
+.fx-tobe:hover{background:#D9480F}
+.fx a.fx-tobe{color:#fff;text-decoration:none;white-space:normal;margin:0}
+.fx-tobe:focus-visible{outline:2px solid #1971C2;outline-offset:2px}
+.fx-memo{white-space:pre-line;color:#343A40;line-height:1.55;min-width:240px;max-width:300px}
+.fx-links a{display:block;color:#1971C2;text-decoration:underline;text-underline-offset:2px;margin-bottom:6px;white-space:nowrap}
+.fx-subrow td{background:#FCFCFD}
+.fx-subl{font-size:14px;font-weight:700;color:#495057;padding-left:14px;min-width:190px}
+.fx-subd{color:#868E96;font-size:12px;margin-top:6px;font-weight:400;max-width:220px}
+.fx-strip{display:block;max-width:1300px;width:100%}
+.fx-strip.fx-lstrip{max-width:760px}
+.fx-strip.fx-one{max-width:360px}
+.fx-sec{font-size:16px;font-weight:700;margin:22px 0 4px}
+.fx-secd{font-size:12px;color:#7A7A7A;margin:0 0 8px}
+.fx-tabc{display:inline-block;font-size:11px;font-weight:700;color:#868E96;background:#F1F3F5;border-radius:4px;padding:2px 6px;margin-bottom:6px}
+.fx-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}
+.fx-kpi{border-radius:10px;padding:14px 12px;display:flex;flex-direction:column;gap:8px;color:#fff}
+.fx-kpi span{font-size:12px;font-weight:600}
+.fx-kpi b{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.k-n{background:#18191C}.k-o{background:#E8590C}.k-a{background:#1E3A8A}.k-d{background:#2F9E44}.k-p{background:#0CA678}.k-k{background:#EBFBEE;color:#2B8A3E;border:1px solid #B2F2BB}.k-i{background:#1971C2}.k-u{background:#2563EB;color:#fff}.k-x{background:#fff;color:#868E96;border:1px solid #DEE2E6}
+.fx-prog{background:#fff;border:1px solid #E1E1E1;border-radius:10px;padding:16px 18px;margin-bottom:10px}
+.fx-prog-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.fx-prog-h b{font-size:16px}
+.fx-prog-h span{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.fx-prog-h span b{font-size:20px}
+.fx-bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:#E9ECEF;margin:12px 0 8px}
+.fx-bar span{display:block;height:100%}
+.fx-cap{font-size:12px;color:#868E96;margin:0}
+.fx-cap b{color:#343A40}
+.fx-note{font-size:12px;color:#7A7A7A;line-height:1.7;margin:10px 0 0}
+.fx-zoom{display:block;width:100%;padding:0;border:1px solid #E1E1E1;border-radius:10px;overflow:hidden;background:#fff;cursor:zoom-in}
+.fx-zoom img{display:block;width:100%;height:auto}
+.fx-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.fx-chipb{font:inherit;font-size:12px;padding:5px 12px;border-radius:999px;border:1px solid #D0D0D0;background:#fff;color:#333;cursor:pointer}
+.fx-chipb[aria-pressed="true"]{background:#18191C;color:#fff;border-color:#18191C}
+.fx-search{font:inherit;font-size:12px;padding:7px 10px;border-radius:6px;border:1px solid #D0D0D0;background:#fff;color:#212529;min-width:160px;flex:1;max-width:260px}
+.fx-count{font-size:12px;color:#7A7A7A;margin-left:auto}
+.fx-thumb{width:180px}
+.fx-empty{padding:28px;text-align:center;color:#868E96}
+.fx-lb{border:0;padding:0;border-radius:12px;max-width:96vw;max-height:94vh;width:96vw;background:#1F1F1F;color:#fff}
+.fx-lb::backdrop{background:rgba(0,0,0,.7)}
+.fx-lb-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;gap:10px;position:sticky;top:0;background:#1F1F1F;z-index:1}
+.fx-lb-hint{font-size:12px;color:#BDBDBD}
+.fx-lb-x{font:inherit;font-size:13px;background:#fff;color:#111;border:0;border-radius:6px;padding:6px 12px;cursor:pointer}
+.fx-lb-body{overflow:auto;max-height:calc(94vh - 52px);padding:0 14px 14px;text-align:center}
+.fx-lb-body img{max-width:100%;height:auto;cursor:zoom-in;background:#fff;border-radius:6px}
+.fx-lb-body img.fx-full{max-width:none;cursor:zoom-out}
+.fx-lb-cap{font-size:13px;color:#E0E0E0;margin:0 0 10px;text-align:left}
+@container (max-width: 760px){
+  .fx{flex-direction:column}
+  .fx-side{position:static;flex:none;width:100%;max-height:none;border-right:0;border-bottom:1px solid #E6E6E6;padding:8px}
+  .fx-side-h{display:none}
+  .fx-nav{flex-direction:row;overflow-x:auto;gap:4px}
+  .fx-nav-i{width:auto;flex:none}
+  .fx-nav-c{flex:none}
+  .fx-nav-t{display:none}
+  .fx-main{padding:12px}
+  .fx-no,.fx-name{font-size:32px}
+}
+</style>
+<div class="fx" lang="ko">
+  <aside class="fx-side" aria-label="페이지">
+    <p class="fx-side-h">작업영역 리스트업</p>
+    <nav class="fx-nav">
+      <button type="button" class="fx-nav-i" data-tab="list" aria-selected="false"><span class="fx-nav-c">목록</span><span class="fx-nav-t">전체 영역 목록 (검색)</span></button>
+      <button type="button" class="fx-nav-i" data-tab="pub" aria-selected="true"><span class="fx-nav-c">PUB</span><span class="fx-nav-t">퍼블리싱 착수 가능 목록</span></button>
+      <button type="button" class="fx-nav-i" data-tab="all" aria-selected="false"><span class="fx-nav-c">ALL</span><span class="fx-nav-t">전체 현황</span></button>
+      <button type="button" class="fx-nav-i" data-tab="breakpoint" aria-selected="false"><span class="fx-nav-c">00</span><span class="fx-nav-t">브레이크 포인트</span></button>
+      <button type="button" class="fx-nav-i" data-tab="f01a" aria-selected="false"><span class="fx-nav-c">01-A</span><span class="fx-nav-t">메인</span><span class="fx-nav-l l-ko" title="국문 · 영문 (K몰)">국·영</span></button>
+      <button type="button" class="fx-nav-i" data-tab="f01b" aria-selected="false"><span class="fx-nav-c">01-B</span><span class="fx-nav-t">메인</span><span class="fx-nav-l l-cn" title="중문 (C몰)">중문</span></button>
+      <button type="button" class="fx-nav-i" data-tab="f01c" aria-selected="false"><span class="fx-nav-c">01-C</span><span class="fx-nav-t">메인 · 독바 · 팝업</span><span class="fx-nav-l" title="국 · 영 · 중 공통">공통</span></button>
+      <button type="button" class="fx-nav-i" data-tab="f02a" aria-selected="false"><span class="fx-nav-c">02-A</span><span class="fx-nav-t">전시</span><span class="fx-nav-l" title="국 · 영 · 중 공통">공통</span></button>
+      <button type="button" class="fx-nav-i" data-tab="f02b" aria-selected="false"><span class="fx-nav-c">02-B</span><span class="fx-nav-t">전시</span><span class="fx-nav-l l-cn" title="중문 (C몰)">중문</span></button>
+      <button type="button" class="fx-nav-i" data-tab="f03" aria-selected="false"><span class="fx-nav-c">03</span><span class="fx-nav-t">원뎁스</span><span class="fx-nav-l" title="국 · 영 · 중 공통">공통</span></button>
+      <button type="button" class="fx-nav-i" data-tab="f04" aria-selected="false"><span class="fx-nav-c">04</span><span class="fx-nav-t">통합컨텐츠</span><span class="fx-nav-l" title="국 · 영 · 중 공통">공통</span></button>
+      <button type="button" class="fx-nav-i" data-tab="f05" aria-selected="false"><span class="fx-nav-c">05</span><span class="fx-nav-t">브랜드</span><span class="fx-nav-l" title="국 · 영 · 중 공통">공통</span></button>
+      <button type="button" class="fx-nav-i" data-tab="f06" aria-selected="false"><span class="fx-nav-c">06</span><span class="fx-nav-t">검색</span><span class="fx-nav-l" title="국 · 영 · 중 공통">공통</span></button>
+      <button type="button" class="fx-nav-i" data-tab="f07" aria-selected="false"><span class="fx-nav-c">07</span><span class="fx-nav-t">상품</span><span class="fx-nav-l" title="국 · 영 · 중 공통">공통</span></button>
+      <button type="button" class="fx-nav-i" data-tab="f08" aria-selected="false"><span class="fx-nav-c">08</span><span class="fx-nav-t">주문</span><span class="fx-nav-l" title="국 · 영 · 중 공통">공통</span></button>
+      <button type="button" class="fx-nav-i" data-tab="f09" aria-selected="false"><span class="fx-nav-c">09</span><span class="fx-nav-t">회원</span><span class="fx-nav-l" title="국 · 영 · 중 공통">공통</span></button>
+    </nav>
+  </aside>
+  <main class="fx-main">
+    <div class="fx-top">
+      <span class="fx-crumb">와이드 폼팩터 951 · 작업영역 리스트업 · 2026.12.16 Figma 기준</span>
+      <span class="fx-pager"><button type="button" class="fx-pg" data-step="-1" aria-label="이전 페이지">‹ 이전</button><button type="button" class="fx-pg" data-step="1" aria-label="다음 페이지">다음 ›</button></span>
+    </div>
+
+  <section class="fx-panel" id="pub">
+    <p class="fx-flabel">리스트업 PUB · 퍼블리싱 착수 가능 목록</p>
+    <div class="fx-box" id="pub-box" data-embeddable>
+      <div class="fx-box-l">
+        <p class="fx-eye">와이드 폼팩터 951 × 669 · 작업 영역 리스트업</p>
+        <div class="fx-ttl"><span class="fx-no">PUB</span><span class="fx-name">퍼블리싱 착수 가능</span></div>
+        <p class="fx-sum">951 시안 작업 완료 + 디자인 개편 · 컨펌 없음 → 바로 퍼블 진행 가능</p>
+      </div>
+      <div class="fx-stats">
+        <div class="fx-stat st-p"><span>착수 가능</span><b data-draw="kpi" data-source="kpi" data-field="pub" data-row="0">—</b></div>
+      </div>
+    </div>
+    <h3 class="fx-sec">퍼블 착수 가능</h3>
+    <p class="fx-secd">951 시안 작업 완료 + 디자인 개편 · 컨펌 없음 → 바로 퍼블 진행 가능</p>
+    <div class="fx-tw"><table class="fx-t fx-tp" data-source="listup" data-row-key="id"><thead><tr><th>No</th><th data-field="area">영역</th><th>951 화면</th><th class="fx-thb">TO-BE 951 시안 (Figma 링크)</th><th data-field="memo">메모</th></tr></thead><tbody data-draw="pubtable" data-group="A,B"></tbody></table></div>
+  </section>
+
+  <section class="fx-panel" id="all" hidden>
+    <p class="fx-flabel">리스트업 ALL · 전체 현황</p>
+    <div class="fx-box" id="all-box">
+      <div class="fx-box-l">
+        <p class="fx-eye">와이드 폼팩터 951 × 669 · 작업 영역 리스트업</p>
+        <div class="fx-ttl"><span class="fx-no">ALL</span><span class="fx-name">전체 현황</span><span class="fx-chip"><b>전 페이지 합계</b><small>영역 <b data-draw="kpi" data-source="kpi" data-field="n" data-row="0">—</b>개</small></span></div>
+        <p class="fx-sum">메인 · 전시 · 원뎁스 · 통합컨텐츠 · 브랜드 · 검색 · 상품 · 주문 · 회원</p>
+      </div>
+    </div>
+    <div class="fx-kpis" id="all-kpis">
+      <div class="fx-kpi k-n"><span>지금까지 검토한 전체 영역</span><b data-draw="kpi" data-source="kpi" data-field="n" data-row="0">—</b></div>
+      <div class="fx-kpi k-o"><span>951 시안 작업 O</span><b data-draw="kpi" data-source="kpi" data-field="o" data-row="0">—</b></div>
+      <div class="fx-kpi k-p"><span>퍼블 착수 가능</span><b data-draw="kpi" data-source="kpi" data-field="pub" data-row="0">—</b></div>
+      <div class="fx-kpi k-k"><span>✓ 화면 확인 · 기존 유지</span><b data-draw="kpi" data-source="kpi" data-field="keep" data-row="0">—</b></div>
+      <div class="fx-kpi k-u"><span>검토 전 · 미정</span><b data-draw="kpi" data-source="kpi" data-field="wait" data-row="0">—</b></div>
+    </div>
+    <div class="fx-prog" id="all-prog-review" data-embeddable>
+      <div class="fx-prog-h"><b>검토 완료</b><span><b data-draw="kpi" data-source="kpi" data-field="reviewed" data-row="0">—</b> / <b data-draw="kpi" data-source="kpi" data-field="n" data-row="0">—</b> (<b data-draw="kpi" data-source="kpi" data-field="p2" data-row="0">—</b>%)</span></div>
+      <div class="fx-bar" data-draw="bar2" data-source="kpi" role="img" aria-label="지금까지 검토한 영역"></div>
+      <p class="fx-cap">청록 퍼블 착수 <b data-draw="kpi" data-source="kpi" data-field="pubDone" data-row="0">—</b> + 연두 기존 유지 <b data-draw="kpi" data-source="kpi" data-field="keep" data-row="0">—</b> + 회색 개편으로 대체 <b data-draw="kpi" data-source="kpi" data-field="other" data-row="0">—</b> = 검토 완료 <b data-draw="kpi" data-source="kpi" data-field="reviewed" data-row="0">—</b> · 나머지 <b data-draw="kpi" data-source="kpi" data-field="wait" data-row="0">—</b>개는 검토 전 · 미정</p>
+    </div>
+    <p class="fx-note">· 기존 유지 = 화면 확인 결과 크게 이상 없어 시안 · 퍼블 없이 그대로 가는 영역<br>· C몰 세일 · 혜택 375는 C몰 개편으로 별도 진행 · 이 리스트업은 951 와이드만 다룸</p>
+  </section>
+
+  <section class="fx-panel" id="breakpoint" hidden>
+    <p class="fx-flabel">리스트업 00 · 브레이크 포인트</p>
+    <button type="button" class="fx-zoom" data-src="img/bcc4ebe480be95e53695269bfde22acc.jpg" data-cap="00 브레이크 포인트"><img src="img/bcc4ebe480be95e53695269bfde22acc.jpg" alt="브레이크 포인트 정리: 599 이하 현행 375, 600~1199 951 시안 적용, 1200 이상 1200 가운데 정렬, 최대 1480" loading="lazy"></button>
+    <p class="fx-note">이미지를 누르면 크게 볼 수 있어요.</p>
+  </section>
+
+  <section class="fx-panel" id="f01a" hidden>
+    <p class="fx-flabel">리스트업 01-A · 메인 · 국문 · 영문 (K몰)</p>
+    <div class="fx-box" id="f01a-box" data-embeddable>
+      <div class="fx-box-l">
+        <p class="fx-eye">와이드 폼팩터 951 × 669 · 작업 영역 리스트업</p>
+        <div class="fx-ttl"><span class="fx-no">01</span><span class="fx-name">메인</span><span class="fx-chip"><b>국문 · 영문</b><small>K몰</small></span></div>
+        <p class="fx-sum">메인 · 현재 운영  ·  메인 · 2027 개편</p>
+      </div>
+      <div class="fx-stats">
+        <div class="fx-stat st-o"><span>951 시안 작업</span><b data-draw="tabstat" data-source="bytab" data-field="o" data-where="tab=01-A">—</b></div>
+        <div class="fx-stat st-a"><span>4월 반영</span><b data-draw="tabstat" data-source="bytab" data-field="a" data-where="tab=01-A">—</b></div>
+        <div class="fx-stat st-d"><span>시안 작업 완료</span><b data-draw="tabstat" data-source="bytab" data-field="done" data-where="tab=01-A">—</b></div>
+        <div class="fx-stat st-u"><span>검토 전 · 미정</span><b data-draw="tabstat" data-source="bytab" data-field="u" data-where="tab=01-A">—</b></div>
+      </div>
+    </div>
+    <div class="fx-tw"><table class="fx-t" data-source="listup" data-row-key="id"><thead><tr><th>No</th><th data-field="area">영역 · 페이지</th><th class="fx-thb">951 시안 · TO-BE 링크</th><th>951 화면 (캡처)</th><th data-field="judge">판단</th><th data-field="memo">사유 · 메모</th><th data-field="status">상태</th></tr></thead><tbody data-draw="frame" data-tab="01-A"></tbody></table></div>
+  </section>
+
+  <section class="fx-panel" id="f01b" hidden>
+    <p class="fx-flabel">리스트업 01-B · 메인 · 중문 (C몰)</p>
+    <div class="fx-box" id="f01b-box" data-embeddable>
+      <div class="fx-box-l">
+        <p class="fx-eye">와이드 폼팩터 951 × 669 · 작업 영역 리스트업</p>
+        <div class="fx-ttl"><span class="fx-no">01</span><span class="fx-name">메인</span><span class="fx-chip"><b>중문</b><small>C몰</small></span></div>
+        <p class="fx-sum">메인 (중문) · 951 시안 작업 완료</p>
+      </div>
+      <div class="fx-stats">
+        <div class="fx-stat st-o"><span>951 시안 작업</span><b data-draw="tabstat" data-source="bytab" data-field="o" data-where="tab=01-B">—</b></div>
+        <div class="fx-stat st-a"><span>4월 반영</span><b data-draw="tabstat" data-source="bytab" data-field="a" data-where="tab=01-B">—</b></div>
+        <div class="fx-stat st-d"><span>시안 작업 완료</span><b data-draw="tabstat" data-source="bytab" data-field="done" data-where="tab=01-B">—</b></div>
+        <div class="fx-stat st-u"><span>검토 전 · 미정</span><b data-draw="tabstat" data-source="bytab" data-field="u" data-where="tab=01-B">—</b></div>
+      </div>
+    </div>
+    <div class="fx-tw"><table class="fx-t" data-source="listup" data-row-key="id"><thead><tr><th>No</th><th data-field="area">영역 · 페이지</th><th class="fx-thb">951 시안 · TO-BE 링크</th><th>951 화면 (캡처)</th><th data-field="judge">판단</th><th data-field="memo">사유 · 메모</th><th data-field="status">상태</th></tr></thead><tbody data-draw="frame" data-tab="01-B"></tbody></table></div>
+  </section>
+
+  <section class="fx-panel" id="f01c" hidden>
+    <p class="fx-flabel">리스트업 01-C · 메인 · 국 · 영 · 중 공통</p>
+    <div class="fx-box" id="f01c-box" data-embeddable>
+      <div class="fx-box-l">
+        <p class="fx-eye">와이드 폼팩터 951 × 669 · 작업 영역 리스트업</p>
+        <div class="fx-ttl"><span class="fx-no">01</span><span class="fx-name">메인</span><span class="fx-chip"><b>국 · 영 · 중 공통</b><small>공통 디자인 1개</small></span></div>
+        <p class="fx-sum">독바 · GNB  ·  메인 팝업</p>
+      </div>
+      <div class="fx-stats">
+        <div class="fx-stat st-o"><span>951 시안 작업</span><b data-draw="tabstat" data-source="bytab" data-field="o" data-where="tab=01-C">—</b></div>
+        <div class="fx-stat st-a"><span>4월 반영</span><b data-draw="tabstat" data-source="bytab" data-field="a" data-where="tab=01-C">—</b></div>
+        <div class="fx-stat st-d"><span>시안 작업 완료</span><b data-draw="tabstat" data-source="bytab" data-field="done" data-where="tab=01-C">—</b></div>
+        <div class="fx-stat st-u"><span>검토 전 · 미정</span><b data-draw="tabstat" data-source="bytab" data-field="u" data-where="tab=01-C">—</b></div>
+      </div>
+    </div>
+    <div class="fx-tw"><table class="fx-t" data-source="listup" data-row-key="id"><thead><tr><th>No</th><th data-field="area">영역 · 페이지</th><th class="fx-thb">951 시안 · TO-BE 링크</th><th>951 화면 (캡처)</th><th data-field="judge">판단</th><th data-field="memo">사유 · 메모</th><th data-field="status">상태</th></tr></thead><tbody data-draw="frame" data-tab="01-C"></tbody></table></div>
+  </section>
+
+  <section class="fx-panel" id="f02a" hidden>
+    <p class="fx-flabel">리스트업 02-A · 전시 · 국 · 영 · 중 공통 (+ 세일 국문 · 영문)</p>
+    <div class="fx-box" id="f02a-box" data-embeddable>
+      <div class="fx-box-l">
+        <p class="fx-eye">와이드 폼팩터 951 × 669 · 작업 영역 리스트업</p>
+        <div class="fx-ttl"><span class="fx-no">02</span><span class="fx-name">전시</span><span class="fx-chip"><b>국 · 영 · 중 공통</b><small>세일만 국문 · 영문 전용</small></span></div>
+        <p class="fx-sum">세일 (국문 · 영문)  ·  랭킹  ·  웰니스  ·  K-뷰티  ·  주류  ·  패션  ·  뷰티  ·  럭셔리</p>
+      </div>
+      <div class="fx-stats">
+        <div class="fx-stat st-o"><span>951 시안 작업</span><b data-draw="tabstat" data-source="bytab" data-field="o" data-where="tab=02-A">—</b></div>
+        <div class="fx-stat st-a"><span>4월 반영</span><b data-draw="tabstat" data-source="bytab" data-field="a" data-where="tab=02-A">—</b></div>
+        <div class="fx-stat st-d"><span>시안 작업 완료</span><b data-draw="tabstat" data-source="bytab" data-field="done" data-where="tab=02-A">—</b></div>
+        <div class="fx-stat st-u"><span>검토 전 · 미정</span><b data-draw="tabstat" data-source="bytab" data-field="u" data-where="tab=02-A">—</b></div>
+      </div>
+    </div>
+    <p class="fx-notice"><b>! 디자인 개편 가능성 있음</b> 전시 영역은 디자인 개편이 진행될 수 있음 · 개편 여부에 따라 951 시안 작업 범위가 바뀔 수 있음</p>
+    <div class="fx-tw"><table class="fx-t" data-source="listup" data-row-key="id"><thead><tr><th>No</th><th data-field="area">영역 · 페이지</th><th class="fx-thb">951 시안 · TO-BE 링크</th><th>951 화면 (캡처)</th><th data-field="judge">판단</th><th data-field="memo">사유 · 메모</th><th data-field="status">상태</th></tr></thead><tbody data-draw="frame" data-tab="02-A"></tbody></table></div>
+  </section>
+
+  <section class="fx-panel" id="f02b" hidden>
+    <p class="fx-flabel">리스트업 02-B · 전시 · 중문 (C몰)</p>
+    <div class="fx-box" id="f02b-box" data-embeddable>
+      <div class="fx-box-l">
+        <p class="fx-eye">와이드 폼팩터 951 × 669 · 작업 영역 리스트업</p>
+        <div class="fx-ttl"><span class="fx-no">02</span><span class="fx-name">전시</span><span class="fx-chip"><b>중문</b><small>C몰</small></span></div>
+        <p class="fx-sum">세일 · 혜택  ·  현재 운영 (951 미작업)  ·  2027 개편 (951 완료)</p>
+      </div>
+      <div class="fx-stats">
+        <div class="fx-stat st-o"><span>951 시안 작업</span><b data-draw="tabstat" data-source="bytab" data-field="o" data-where="tab=02-B">—</b></div>
+        <div class="fx-stat st-a"><span>4월 반영</span><b data-draw="tabstat" data-source="bytab" data-field="a" data-where="tab=02-B">—</b></div>
+        <div class="fx-stat st-d"><span>시안 작업 완료</span><b data-draw="tabstat" data-source="bytab" data-field="done" data-where="tab=02-B">—</b></div>
+        <div class="fx-stat st-u"><span>검토 전 · 미정</span><b data-draw="tabstat" data-source="bytab" data-field="u" data-where="tab=02-B">—</b></div>
+      </div>
+    </div>
+    <div class="fx-tw"><table class="fx-t" data-source="listup" data-row-key="id"><thead><tr><th>No</th><th data-field="area">영역 · 페이지</th><th class="fx-thb">951 시안 · TO-BE 링크</th><th>951 화면 (캡처)</th><th data-field="judge">판단</th><th data-field="memo">사유 · 메모</th><th data-field="status">상태</th></tr></thead><tbody data-draw="frame" data-tab="02-B"></tbody></table></div>
+  </section>
+
+  <section class="fx-panel" id="f03" hidden>
+    <p class="fx-flabel">리스트업 03 · 원뎁스 · 국 · 영 · 중 공통</p>
+    <div class="fx-box" id="f03-box" data-embeddable>
+      <div class="fx-box-l">
+        <p class="fx-eye">와이드 폼팩터 951 × 669 · 작업 영역 리스트업</p>
+        <div class="fx-ttl"><span class="fx-no">03</span><span class="fx-name">원뎁스</span><span class="fx-chip"><b>국 · 영 · 중 공통</b><small>공통 디자인 1개</small></span></div>
+        <p class="fx-sum">3시간전  ·  카테고리 (1Depth · 2Depth)</p>
+      </div>
+      <div class="fx-stats">
+        <div class="fx-stat st-o"><span>951 시안 작업</span><b data-draw="tabstat" data-source="bytab" data-field="o" data-where="tab=03">—</b></div>
+        <div class="fx-stat st-a"><span>4월 반영</span><b data-draw="tabstat" data-source="bytab" data-field="a" data-where="tab=03">—</b></div>
+        <div class="fx-stat st-d"><span>시안 작업 완료</span><b data-draw="tabstat" data-source="bytab" data-field="done" data-where="tab=03">—</b></div>
+        <div class="fx-stat st-u"><span>검토 전 · 미정</span><b data-draw="tabstat" data-source="bytab" data-field="u" data-where="tab=03">—</b></div>
+      </div>
+    </div>
+    <div class="fx-tw"><table class="fx-t" data-source="listup" data-row-key="id"><thead><tr><th>No</th><th data-field="area">영역 · 페이지</th><th class="fx-thb">951 시안 · TO-BE 링크</th><th>951 화면 (캡처)</th><th data-field="judge">판단</th><th data-field="memo">사유 · 메모</th><th data-field="status">상태</th></tr></thead><tbody data-draw="frame" data-tab="03"></tbody></table></div>
+  </section>
+
+  <section class="fx-panel" id="f04" hidden>
+    <p class="fx-flabel">리스트업 04 · 통합컨텐츠 · 국 · 영 · 중 공통</p>
+    <div class="fx-box" id="f04-box" data-embeddable>
+      <div class="fx-box-l">
+        <p class="fx-eye">와이드 폼팩터 951 × 669 · 작업 영역 리스트업</p>
+        <div class="fx-ttl"><span class="fx-no">04</span><span class="fx-name">통합컨텐츠</span><span class="fx-chip"><b>국 · 영 · 중 공통</b><small>혜택 리스트만 국문 · 영문 전용</small></span></div>
+        <p class="fx-sum">혜택 리스트 (국문 · 영문)  ·  혜택상세 (통컨상세)</p>
+      </div>
+      <div class="fx-stats">
+        <div class="fx-stat st-o"><span>951 시안 작업</span><b data-draw="tabstat" data-source="bytab" data-field="o" data-where="tab=04">—</b></div>
+        <div class="fx-stat st-a"><span>4월 반영</span><b data-draw="tabstat" data-source="bytab" data-field="a" data-where="tab=04">—</b></div>
+        <div class="fx-stat st-d"><span>시안 작업 완료</span><b data-draw="tabstat" data-source="bytab" data-field="done" data-where="tab=04">—</b></div>
+        <div class="fx-stat st-u"><span>검토 전 · 미정</span><b data-draw="tabstat" data-source="bytab" data-field="u" data-where="tab=04">—</b></div>
+      </div>
+    </div>
+    <div class="fx-tw"><table class="fx-t" data-source="listup" data-row-key="id"><thead><tr><th>No</th><th data-field="area">영역 · 페이지</th><th class="fx-thb">951 시안 · TO-BE 링크</th><th>951 화면 (캡처)</th><th data-field="judge">판단</th><th data-field="memo">사유 · 메모</th><th data-field="status">상태</th></tr></thead><tbody data-draw="frame" data-tab="04"></tbody></table></div>
+  </section>
+
+  <section class="fx-panel" id="f05" hidden>
+    <p class="fx-flabel">리스트업 05 · 브랜드 · 국 · 영 · 중 공통</p>
+    <div class="fx-box" id="f05-box" data-embeddable>
+      <div class="fx-box-l">
+        <p class="fx-eye">와이드 폼팩터 951 × 669 · 작업 영역 리스트업</p>
+        <div class="fx-ttl"><span class="fx-no">05</span><span class="fx-name">브랜드</span><span class="fx-chip"><b>국 · 영 · 중 공통</b><small>공통 디자인 1개</small></span></div>
+        <p class="fx-sum">브랜드홈</p>
+      </div>
+      <div class="fx-stats">
+        <div class="fx-stat st-o"><span>951 시안 작업</span><b data-draw="tabstat" data-source="bytab" data-field="o" data-where="tab=05">—</b></div>
+        <div class="fx-stat st-a"><span>4월 반영</span><b data-draw="tabstat" data-source="bytab" data-field="a" data-where="tab=05">—</b></div>
+        <div class="fx-stat st-d"><span>시안 작업 완료</span><b data-draw="tabstat" data-source="bytab" data-field="done" data-where="tab=05">—</b></div>
+        <div class="fx-stat st-u"><span>검토 전 · 미정</span><b data-draw="tabstat" data-source="bytab" data-field="u" data-where="tab=05">—</b></div>
+      </div>
+    </div>
+    <div class="fx-tw"><table class="fx-t" data-source="listup" data-row-key="id"><thead><tr><th>No</th><th data-field="area">영역 · 페이지</th><th class="fx-thb">951 시안 · TO-BE 링크</th><th>951 화면 (캡처)</th><th data-field="judge">판단</th><th data-field="memo">사유 · 메모</th><th data-field="status">상태</th></tr></thead><tbody data-draw="frame" data-tab="05"></tbody></table></div>
+  </section>
+
+  <section class="fx-panel" id="f06" hidden>
+    <p class="fx-flabel">리스트업 06 · 검색 · 국 · 영 · 중 공통</p>
+    <div class="fx-box" id="f06-box" data-embeddable>
+      <div class="fx-box-l">
+        <p class="fx-eye">와이드 폼팩터 951 × 669 · 작업 영역 리스트업</p>
+        <div class="fx-ttl"><span class="fx-no">06</span><span class="fx-name">검색</span><span class="fx-chip"><b>국 · 영 · 중 공통</b><small>공통 디자인 1개</small></span></div>
+        <p class="fx-sum">검색결과-브랜드 검색결과  ·  검색결과-상품 검색결과</p>
+      </div>
+      <div class="fx-stats">
+        <div class="fx-stat st-o"><span>951 시안 작업</span><b data-draw="tabstat" data-source="bytab" data-field="o" data-where="tab=06">—</b></div>
+        <div class="fx-stat st-a"><span>4월 반영</span><b data-draw="tabstat" data-source="bytab" data-field="a" data-where="tab=06">—</b></div>
+        <div class="fx-stat st-d"><span>시안 작업 완료</span><b data-draw="tabstat" data-source="bytab" data-field="done" data-where="tab=06">—</b></div>
+        <div class="fx-stat st-u"><span>검토 전 · 미정</span><b data-draw="tabstat" data-source="bytab" data-field="u" data-where="tab=06">—</b></div>
+      </div>
+    </div>
+    <div class="fx-tw"><table class="fx-t" data-source="listup" data-row-key="id"><thead><tr><th>No</th><th data-field="area">영역 · 페이지</th><th class="fx-thb">951 시안 · TO-BE 링크</th><th>951 화면 (캡처)</th><th data-field="judge">판단</th><th data-field="memo">사유 · 메모</th><th data-field="status">상태</th></tr></thead><tbody data-draw="frame" data-tab="06"></tbody></table></div>
+  </section>
+
+  <section class="fx-panel" id="f07" hidden>
+    <p class="fx-flabel">리스트업 07 · 상품 · 국 · 영 · 중 공통</p>
+    <div class="fx-box" id="f07-box" data-embeddable>
+      <div class="fx-box-l">
+        <p class="fx-eye">와이드 폼팩터 951 × 669 · 작업 영역 리스트업</p>
+        <div class="fx-ttl"><span class="fx-no">07</span><span class="fx-name">상품</span><span class="fx-chip"><b>국 · 영 · 중 공통</b><small>공통 디자인 1개</small></span></div>
+        <p class="fx-sum">상품상세  ·  팝업 5종 (상품옵션 · 혜택 미리보기 · 상품정보제공고시 · 쇼핑안내 · 공유하기) 기존 유지</p>
+      </div>
+      <div class="fx-stats">
+        <div class="fx-stat st-o"><span>951 시안 작업</span><b data-draw="tabstat" data-source="bytab" data-field="o" data-where="tab=07">—</b></div>
+        <div class="fx-stat st-a"><span>4월 반영</span><b data-draw="tabstat" data-source="bytab" data-field="a" data-where="tab=07">—</b></div>
+        <div class="fx-stat st-d"><span>시안 작업 완료</span><b data-draw="tabstat" data-source="bytab" data-field="done" data-where="tab=07">—</b></div>
+        <div class="fx-stat st-u"><span>검토 전 · 미정</span><b data-draw="tabstat" data-source="bytab" data-field="u" data-where="tab=07">—</b></div>
+      </div>
+    </div>
+    <div class="fx-tw"><table class="fx-t" data-source="listup" data-row-key="id"><thead><tr><th>No</th><th data-field="area">영역 · 페이지</th><th class="fx-thb">951 시안 · TO-BE 링크</th><th>951 화면 (캡처)</th><th data-field="judge">판단</th><th data-field="memo">사유 · 메모</th><th data-field="status">상태</th></tr></thead><tbody data-draw="frame" data-tab="07"></tbody></table></div>
+  </section>
+
+  <section class="fx-panel" id="f08" hidden>
+    <p class="fx-flabel">리스트업 08 · 주문 · 국 · 영 · 중 공통</p>
+    <div class="fx-box" id="f08-box" data-embeddable>
+      <div class="fx-box-l">
+        <p class="fx-eye">와이드 폼팩터 951 × 669 · 작업 영역 리스트업</p>
+        <div class="fx-ttl"><span class="fx-no">08</span><span class="fx-name">주문</span><span class="fx-chip"><b>국 · 영 · 중 공통</b><small>공통 디자인 1개</small></span></div>
+        <p class="fx-sum">장바구니  ·  주문서 · 결제  ·  주문완료  ·  팝업 · 사은품 정보  ·  화면 검수 완료 → 전체 기존 유지</p>
+      </div>
+      <div class="fx-stats">
+        <div class="fx-stat st-o"><span>951 시안 작업</span><b data-draw="tabstat" data-source="bytab" data-field="o" data-where="tab=08">—</b></div>
+        <div class="fx-stat st-a"><span>4월 반영</span><b data-draw="tabstat" data-source="bytab" data-field="a" data-where="tab=08">—</b></div>
+        <div class="fx-stat st-d"><span>시안 작업 완료</span><b data-draw="tabstat" data-source="bytab" data-field="done" data-where="tab=08">—</b></div>
+        <div class="fx-stat st-u"><span>검토 전 · 미정</span><b data-draw="tabstat" data-source="bytab" data-field="u" data-where="tab=08">—</b></div>
+      </div>
+    </div>
+    <div class="fx-tw"><table class="fx-t" data-source="listup" data-row-key="id"><thead><tr><th>No</th><th data-field="area">영역 · 페이지</th><th class="fx-thb">951 시안 · TO-BE 링크</th><th>951 화면 (캡처)</th><th data-field="judge">판단</th><th data-field="memo">사유 · 메모</th><th data-field="status">상태</th></tr></thead><tbody data-draw="frame" data-tab="08"></tbody></table></div>
+  </section>
+
+  <section class="fx-panel" id="f09" hidden>
+    <p class="fx-flabel">리스트업 09 · 회원 · 국 · 영 · 중 공통</p>
+    <div class="fx-box" id="f09-box" data-embeddable>
+      <div class="fx-box-l">
+        <p class="fx-eye">와이드 폼팩터 951 × 669 · 작업 영역 리스트업</p>
+        <div class="fx-ttl"><span class="fx-no">09</span><span class="fx-name">회원</span><span class="fx-chip"><b>국 · 영 · 중 공통</b><small>공통 디자인 1개</small></span></div>
+        <p class="fx-sum">로그인 · 회원가입  ·  마이페이지  ·  주문내역  ·  쿠폰 · 혜택  ·  쿠폰 사용가능 브랜드  ·  면세포인트 선물하기  ·  리뷰작성 · 팝업 5종 (보기옵션 · 전자영수증 · 상품리뷰작성 · 출국정보등록 · 쿠폰번호 등록)  ·  화면 검수 완료 → 전체 기존 유지</p>
+      </div>
+      <div class="fx-stats">
+        <div class="fx-stat st-o"><span>951 시안 작업</span><b data-draw="tabstat" data-source="bytab" data-field="o" data-where="tab=09">—</b></div>
+        <div class="fx-stat st-a"><span>4월 반영</span><b data-draw="tabstat" data-source="bytab" data-field="a" data-where="tab=09">—</b></div>
+        <div class="fx-stat st-d"><span>시안 작업 완료</span><b data-draw="tabstat" data-source="bytab" data-field="done" data-where="tab=09">—</b></div>
+        <div class="fx-stat st-u"><span>검토 전 · 미정</span><b data-draw="tabstat" data-source="bytab" data-field="u" data-where="tab=09">—</b></div>
+      </div>
+    </div>
+    <div class="fx-tw"><table class="fx-t" data-source="listup" data-row-key="id"><thead><tr><th>No</th><th data-field="area">영역 · 페이지</th><th class="fx-thb">951 시안 · TO-BE 링크</th><th>951 화면 (캡처)</th><th data-field="judge">판단</th><th data-field="memo">사유 · 메모</th><th data-field="status">상태</th></tr></thead><tbody data-draw="frame" data-tab="09"></tbody></table></div>
+  </section>
+
+  <section class="fx-panel" id="list" hidden>
+    <p class="fx-flabel">전체 영역 목록</p>
+    <div class="fx-ctl">
+      <select class="dash-select" data-draw="catsel" aria-label="페이지"></select>
+      <button type="button" class="fx-chipb" data-st="" aria-pressed="true">전체</button>
+      <button type="button" class="fx-chipb" data-st="pub" aria-pressed="false">퍼블 착수 가능</button>
+      <button type="button" class="fx-chipb" data-st="keep" aria-pressed="false">기존 유지</button>
+      <button type="button" class="fx-chipb" data-st="wait" aria-pressed="false">미정</button>
+      <input type="search" class="fx-search" placeholder="영역 · 메모 검색" aria-label="영역 · 메모 검색">
+      <span class="fx-count" data-draw="rowcount">—</span>
+    </div>
+    <div class="fx-tw"><table class="fx-t" data-source="listup" data-row-key="id"><thead><tr><th data-field="tab">페이지</th><th data-field="area">영역</th><th>951 화면</th><th class="fx-thb" data-field="design951">951 시안 · TO-BE 링크</th><th data-field="status">상태</th><th data-field="memo">메모</th></tr></thead><tbody data-draw="rows"></tbody></table></div>
+  </section>
+  </main>
+  <dialog class="fx-lb" aria-label="캡처 크게 보기">
+    <div class="fx-lb-bar"><span class="fx-lb-hint">이미지를 누르면 원본 크기 ↔ 화면 맞춤</span><button type="button" class="fx-lb-x" aria-label="닫기">닫기 ✕</button></div>
+    <div class="fx-lb-body" data-draw="lb"></div>
+  </dialog>
+</div>
+<script>
+window.FX_TABS = ["list","pub","all","breakpoint","f01a","f01b","f01c","f02a","f02b","f03","f04","f05","f06","f07","f08","f09","list"];
+window.fxEl = function (tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
+window.fxSafeImg = function (u) { return typeof u === 'string' && u.indexOf('img/') === 0; };
+window.fxLB = { src: '', cap: '' };
+window.fxOpen = function (src, cap) {
+  if (!window.fxSafeImg(src)) return;
+  window.fxLB = { src: src, cap: cap || '' };
+  dash.draw('lb');
+  document.querySelectorAll('.fx-lb').forEach(function (d) { if (!d.open && d.showModal) d.showModal(); });
+};
+window.fxThumb = function (src, cls, cap, alt) {
+  if (!window.fxSafeImg(src)) return window.fxEl('div', cls + ' fx-none', '캡처 없음');
+  var b = window.fxEl('button', 'fx-img ' + cls);
+  b.type = 'button';
+  b.setAttribute('aria-label', cap + ' 크게 보기');
+  var im = document.createElement('img');
+  im.src = src; im.alt = alt || cap; im.loading = 'lazy';
+  b.appendChild(im);
+  b.onclick = function () { window.fxOpen(src, cap); };
+  return b;
+};
+window.fxStrip = function (s, area, cls) {
+  if (!window.fxSafeImg(s.img)) return window.fxEl('span', 'fx-no-c', '캡처 없음');
+  var b = window.fxEl('button', 'fx-img fx-strip ' + (cls || '')); b.type = 'button'; b.setAttribute('aria-label', s.label + ' 크게 보기');
+  var im = document.createElement('img'); im.alt = s.label + ' · ' + s.desc; im.loading = 'lazy';
+  im.onload = function () { if (im.naturalHeight && im.naturalWidth / im.naturalHeight < 2) b.classList.add('fx-one'); };
+  im.src = s.img;
+  b.appendChild(im); b.onclick = function () { window.fxOpen(s.img, area + ' · ' + s.label); };
+  return b;
+};
+window.fx951 = function (td, r, cls, cap) {
+  if (window.fxSafeImg(r.img951)) {
+    var t = r.img951_kind === 'tobe';
+    td.appendChild(window.fxEl('span', 'fx-kind ' + (t ? 'ki-t' : 'ki-a'), t ? 'TO-BE · 951 시안' : 'AS-IS · 현재 화면'));
+    td.appendChild(document.createElement('br'));
+  }
+  td.appendChild(window.fxThumb(r.img951, cls, cap));
+};
+window.fxLinks = function (td, r) {
+  var arr = [];
+  try { arr = JSON.parse(r.links || '[]'); } catch (e) { arr = []; }
+  arr = arr.filter(function (l) { return typeof l.url === 'string' && /^https?:\/\//.test(l.url); });
+  if (!arr.length) return;
+  var w = window.fxEl('div', 'fx-tobes');
+  arr.forEach(function (l) {
+    var a = document.createElement('a'); a.className = 'fx-tobe'; a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
+    a.append(window.fxEl('small', null, 'TO-BE 시안 바로가기'), window.fxEl('span', null, l.label + '  ↗'));
+    w.appendChild(a);
+  });
+  td.appendChild(w);
+};
+window.fxBadgeCls = function (t) {
+  if (t === '951 시안 작업 O') return 'b-oo';
+  if (t === '4월 반영 O') return 'b-ao';
+  if (t.indexOf('미정') >= 0) return 'b-q';
+  if (t.indexOf('기존 유지') >= 0) return 'b-k';
+  if (t.indexOf('개편안') >= 0) return 'b-r';
+  return 'b-x';
+};
+window.fxJudgeCls = function (t) {
+  return ({ '시안 필요': 'j-need', '퍼블 처리': 'j-pub', '기존 유지': 'j-keep', '현행 유지': 'j-keep', '개편으로 대체': 'j-rep', '검토 전': 'j-wait' })[t] || 'j-wait';
+};
+window.fxStatus = function (t) {
+  var m = { '작업 완료': ['s-done', '✓ 작업 완료'], '작업 중': ['s-ing', '● 작업 중'], '퍼블 처리 확정': ['s-pubok', '✓ 퍼블 처리 확정'], '기존 유지': ['s-keep', '기존 유지'], '대기': ['s-wait', '대기'], '미정': ['s-wait', '미정'], '작업 안 함': ['s-no', '작업 안 함'] };
+  return m[t] || null;
+};
+window.fxCls = function (r) {
+  if (r.review === '미정') return ['wait', '검토 전 · 미정'];
+  if (r.pub === 'Y') return ['pub', '퍼블 착수 가능'];
+  if (r.pub_group === '보류') return ['hold', '작업 완료 · 퍼블 보류'];
+  if (r.status === '기존 유지') return ['keep', '화면 확인 · 기존 유지'];
+  if (r.design951.indexOf('미정') >= 0) return ['wait', '검토 전 · 미정'];
+  if (r.design951.indexOf('951 시안 X') === 0) return ['x', '951 X · ' + r.judge];
+  return ['done', r.status];
+};
+window.fxState = { cat: '', st: '', q: '' };
+
+dash.calc('kpi', {
+  title: '전체 현황 숫자',
+  description: '리스트업 행을 상태별로 세고 두 진척률을 계산',
+  inputs: ['listup'],
+  fn: (listup) => {
+    const n = listup.length;
+    const pub = listup.filter(r => r.pub === 'Y').length;
+    const pubB = listup.filter(r => r.pub_group === 'B').length;
+    const hold = listup.filter(r => r.pub_group === '보류').length;
+    const keep = listup.filter(r => r.status === '기존 유지').length;
+    const ing = listup.filter(r => r.status.includes('작업 중')).length;
+    const done = listup.filter(r => r.status.includes('작업 완료')).length;
+    const o = listup.filter(r => r.design951 === '951 시안 작업 O').length;
+    const a = listup.filter(r => r.april === '4월 반영 O').length;
+    const wait = listup.filter(r => r.review === '미정').length;
+    const x = listup.filter(r => r.design951.startsWith('951 시안 X')).length;
+    const target = n - keep;
+    const reviewed = n - wait;
+    const pubDone = listup.filter(r => r.pub === 'Y' && r.review !== '미정').length;
+    const other = reviewed - pubDone - keep;
+    return [{ n, pub, pubB, hold, keep, ing, done, o, a, wait, x, target, reviewed, pubDone, other,
+      p1: target ? Math.round(pub / target * 100) : 0,
+      p2: n ? Math.round(reviewed / n * 100) : 0 }];
+  }
+});
+
+dash.calc('bytab', {
+  title: '페이지별 타이틀 숫자',
+  description: '리스트업 페이지(01-A … 09)마다 951 시안 작업 · 4월 반영 · 작업 완료 · 검토 전 · 미정 수',
+  inputs: ['listup'],
+  fn: (listup) => {
+    const order = [];
+    const m = {};
+    listup.forEach(r => {
+      if (!m[r.tab]) { m[r.tab] = { tab: r.tab, o: 0, a: 0, done: 0, u: 0 }; order.push(r.tab); }
+      const c = m[r.tab];
+      if (r.design951 === '951 시안 작업 O') c.o++;
+      if (r.april === '4월 반영 O') c.a++;
+      if (r.status.includes('작업 완료')) c.done++;
+      if (r.review === '미정') c.u++;
+    });
+    return order.map(k => m[k]);
+  }
+});
+
+dash.draw('kpi', function (el) {
+  var k = dash.data('kpi');
+  if (k.status !== 'ok' || !k.data || !k.data[0]) { el.textContent = '—'; return; }
+  var v = k.data[0][el.getAttribute('data-field')];
+  el.textContent = v == null ? '—' : String(v);
+});
+
+dash.draw('tabstat', function (el) {
+  var d = dash.data('bytab');
+  if (d.status !== 'ok' || !Array.isArray(d.data)) { el.textContent = '—'; return; }
+  var tab = (el.getAttribute('data-where') || '').replace('tab=', '');
+  var row = d.data.filter(function (r) { return r.tab === tab; })[0];
+  el.textContent = row ? String(row[el.getAttribute('data-field')]) : '0';
+});
+
+function fxBar(el, segs, den) {
+  el.replaceChildren();
+  segs.forEach(function (s) {
+    if (!s[0] || !den) return;
+    var sp = document.createElement('span');
+    sp.style.width = (s[0] / den * 100) + '%';
+    sp.style.background = s[1];
+    el.appendChild(sp);
+  });
+}
+dash.draw('bar1', function (el) {
+  var k = dash.data('kpi');
+  if (k.status !== 'ok' || !k.data || !k.data[0]) { el.replaceChildren(); return; }
+  var d = k.data[0];
+  el.setAttribute('aria-label', '4월 반영 진척률 ' + d.pub + ' / ' + d.target + ' (' + d.p1 + '%)');
+  fxBar(el, [[d.pub, '#0CA678']], d.target);
+});
+dash.draw('bar2', function (el) {
+  var k = dash.data('kpi');
+  if (k.status !== 'ok' || !k.data || !k.data[0]) { el.replaceChildren(); return; }
+  var d = k.data[0];
+  el.setAttribute('aria-label', '지금까지 검토한 영역 ' + d.reviewed + ' / ' + d.n + ' (' + d.p2 + '%)');
+  fxBar(el, [[d.pubDone, '#0CA678'], [d.keep, '#8CE99A'], [d.other, '#ADB5BD']], d.n);
+});
+
+function fxMsg(tb, cols, msg) {
+  var tr = document.createElement('tr'); var td = window.fxEl('td', 'fx-empty', msg);
+  td.colSpan = cols; tr.appendChild(td); tb.replaceChildren(tr);
+}
+
+dash.draw('frame', function (tb) {
+  var d = dash.data('listup');
+  if (d.status === 'error') { fxMsg(tb, 9, '불러오지 못했어요'); return; }
+  if (d.status !== 'ok') { tb.replaceChildren(); return; }
+  var E = window.fxEl, tab = tb.getAttribute('data-tab');
+  tb.replaceChildren();
+  d.data.filter(function (r) { return r.tab === tab; }).forEach(function (r) {
+    var tr = E('tr'); tr.setAttribute('data-key', r.id);
+    tr.appendChild(E('td', 'fx-no-c', r.no));
+    var t1 = E('td'); t1.append(E('div', 'fx-area', r.area), E('div', 'fx-sub', r.sub)); tr.appendChild(t1);
+    var t2 = E('td', 'fx-bcell'); var bw = E('div', 'fx-badges');
+    [r.design951].forEach(function (b) { if (b) bw.appendChild(E('span', 'fx-bd ' + window.fxBadgeCls(b), b)); });
+    if (r.pub === 'Y') bw.appendChild(E('span', 'fx-bd b-p', '퍼블 착수 가능'));
+    t2.appendChild(bw); window.fxLinks(t2, r); tr.appendChild(t2);
+    var t5 = E('td'); window.fx951(t5, r, 'fx-i951', r.area + ' · 951 화면'); tr.appendChild(t5);
+    var t6 = E('td'); t6.appendChild(E('span', 'fx-tag ' + window.fxJudgeCls(r.judge), r.judge)); tr.appendChild(t6);
+    tr.appendChild(E('td', 'fx-memo', r.memo));
+    var t9 = E('td'); var st = window.fxStatus(r.status);
+    t9.appendChild(st ? E('span', 'fx-tag ' + st[0], st[1]) : E('span', 'fx-no-c', r.status));
+    if (r.pub === 'Y') t9.appendChild(E('span', 'fx-snote n-pub', '퍼블 바로 진행'));
+    if (r.pub_group === '보류') t9.appendChild(E('span', 'fx-snote n-hold', '퍼블 보류 · 개편 진행 중'));
+    tr.appendChild(t9);
+    tb.appendChild(tr);
+    var subs = [];
+    try { subs = JSON.parse(r.subs || '[]'); } catch (e) { subs = []; }
+    subs.forEach(function (s, i) {
+      var sr = E('tr', 'fx-subrow');
+      sr.appendChild(E('td', 'fx-no-c', r.no + '-' + (i + 1)));
+      var l = E('td', 'fx-subl', '└ ' + s.label); l.appendChild(E('div', 'fx-subd', s.desc)); sr.appendChild(l);
+      var c = E('td'); c.colSpan = 5;
+      c.appendChild(window.fxStrip(s, r.area, ''));
+      sr.appendChild(c);
+      tb.appendChild(sr);
+    });
+  });
+});
+
+dash.draw('pubtable', function (tb) {
+  var d = dash.data('listup');
+  if (d.status === 'error') { fxMsg(tb, 6, '불러오지 못했어요'); return; }
+  if (d.status !== 'ok') { tb.replaceChildren(); return; }
+  var E = window.fxEl, g = tb.getAttribute('data-group');
+  var gs = g.split(',');
+  var rows = d.data.filter(function (r) { return gs.indexOf(r.pub_group) >= 0; });
+  if (!rows.length) { fxMsg(tb, 6, '해당 영역 없음'); return; }
+  tb.replaceChildren();
+  rows.forEach(function (r, i) {
+    var tr = E('tr'); tr.setAttribute('data-key', r.id);
+    tr.appendChild(E('td', 'fx-no-c', String(i + 1).padStart(2, '0')));
+    var t1 = E('td'); t1.append(E('span', 'fx-tabc', r.tab), E('div', 'fx-area', r.area), E('div', 'fx-sub', r.sub)); tr.appendChild(t1);
+    var t3 = E('td'); window.fx951(t3, r, 'fx-i951', r.area + ' · 951'); tr.appendChild(t3);
+    var t5 = E('td'); window.fxLinks(t5, r); tr.appendChild(t5);
+    tr.appendChild(E('td', 'fx-memo', r.memo));
+    tb.appendChild(tr);
+  });
+});
+
+dash.draw('catsel', function (sel) {
+  var d = dash.data('listup');
+  var cats = [];
+  (d.status === 'ok' ? d.data : []).forEach(function (r) { if (cats.indexOf(r.tab) < 0) cats.push(r.tab); });
+  sel.replaceChildren.apply(sel, [new Option('모든 페이지', '')].concat(cats.map(function (c) { return new Option(c, c); })));
+  sel.value = window.fxState.cat;
+  sel.onchange = function () { window.fxState.cat = sel.value; dash.draw('rows'); dash.draw('rowcount'); };
+});
+
+function fxFiltered() {
+  var d = dash.data('listup');
+  if (d.status !== 'ok') return null;
+  var s = window.fxState, q = s.q.trim().toLowerCase();
+  return d.data.filter(function (r) {
+    if (s.cat && r.tab !== s.cat) return false;
+    if (s.st && !(s.st === 'pub' ? r.pub === 'Y' : window.fxCls(r)[0] === s.st)) return false;
+    if (q && (r.area + ' ' + r.sub + ' ' + r.memo + ' ' + (r.subs || '')).toLowerCase().indexOf(q) < 0) return false;
+    return true;
+  });
+}
+
+dash.draw('rowcount', function (el) {
+  var f = fxFiltered(); var d = dash.data('listup');
+  if (!f) { el.textContent = '—'; return; }
+  var ns = 0; f.forEach(function (r) { try { ns += JSON.parse(r.subs || '[]').length; } catch (e) {} });
+  el.textContent = '영역 ' + f.length + ' / ' + d.data.length + '개 · 하위 화면 ' + ns + '줄 표시';
+});
+
+dash.draw('rows', function (tb) {
+  var d = dash.data('listup');
+  if (d.status === 'error') { fxMsg(tb, 8, '불러오지 못했어요'); return; }
+  var f = fxFiltered();
+  if (!f) { tb.replaceChildren(); return; }
+  if (!f.length) { fxMsg(tb, 8, '조건에 맞는 영역이 없어요'); return; }
+  var E = window.fxEl;
+  tb.replaceChildren();
+  f.forEach(function (r) {
+    var tr = E('tr'); tr.setAttribute('data-key', r.id);
+    tr.appendChild(E('td', 'fx-no-c', r.tab));
+    var t1 = E('td'); t1.append(E('div', 'fx-area', r.area), E('div', 'fx-sub', r.sub)); tr.appendChild(t1);
+    var t2 = E('td'); window.fx951(t2, r, 'fx-thumb', r.area + ' · 951 화면'); tr.appendChild(t2);
+    var t3 = E('td', 'fx-bcell'); t3.appendChild(E('span', 'fx-bd ' + window.fxBadgeCls(r.design951), r.design951)); window.fxLinks(t3, r); tr.appendChild(t3);
+    var t5 = E('td'); var c = window.fxCls(r); var st = window.fxStatus(r.status);
+    t5.appendChild(st ? E('span', 'fx-tag ' + st[0], st[1]) : E('span', 'fx-no-c', r.status));
+    if (r.pub === 'Y') t5.appendChild(E('span', 'fx-snote n-pub', '퍼블 착수 가능'));
+    if (c[0] === 'hold') t5.appendChild(E('span', 'fx-snote n-hold', '퍼블 보류'));
+    tr.appendChild(t5);
+    tr.appendChild(E('td', 'fx-memo', r.memo));
+    tb.appendChild(tr);
+    var subs = [];
+    try { subs = JSON.parse(r.subs || '[]'); } catch (e) { subs = []; }
+    subs.forEach(function (s, i) {
+      var sr = E('tr', 'fx-subrow');
+      sr.appendChild(E('td', 'fx-no-c', r.tab + ' · ' + r.no + '-' + (i + 1)));
+      var l = E('td', 'fx-subl', '└ ' + s.label); l.appendChild(E('div', 'fx-subd', s.desc)); sr.appendChild(l);
+      var c = E('td'); c.colSpan = 4; c.appendChild(window.fxStrip(s, r.area, 'fx-lstrip')); sr.appendChild(c);
+      tb.appendChild(sr);
+    });
+  });
+});
+
+dash.draw('lb', function (el) {
+  var s = window.fxLB;
+  el.replaceChildren();
+  if (!s || !window.fxSafeImg(s.src)) return;
+  el.appendChild(window.fxEl('p', 'fx-lb-cap', s.cap));
+  var im = document.createElement('img'); im.src = s.src; im.alt = s.cap;
+  im.onclick = function () { im.classList.toggle('fx-full'); };
+  el.appendChild(im);
+});
+
+window.fxShow = function (id, fromUser) {
+  var tabs = window.FX_TABS;
+  if (tabs.indexOf(id) < 0) return;
+  document.querySelectorAll('.fx-panel').forEach(function (p) { p.hidden = p.id !== id; });
+  document.querySelectorAll('.fx-nav-i').forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-tab') === id ? 'true' : 'false'); });
+  var i = tabs.indexOf(id);
+  document.querySelectorAll('.fx-pg').forEach(function (b) {
+    var j = i + Number(b.getAttribute('data-step'));
+    b.disabled = j < 0 || j >= tabs.length;
+  });
+  window.fxCur = id;
+  if (fromUser) {
+    dash.setLink(id);
+    var m = document.querySelector('.fx');
+    if (m && m.getBoundingClientRect().top < 0) m.scrollIntoView({ block: 'start' });
+  }
+};
+document.querySelectorAll('.fx-nav-i').forEach(function (b) {
+  b.addEventListener('click', function () { window.fxShow(b.getAttribute('data-tab'), true); });
+});
+document.querySelectorAll('.fx-pg').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var tabs = window.FX_TABS, i = tabs.indexOf(window.fxCur || tabs[0]) + Number(b.getAttribute('data-step'));
+    if (i >= 0 && i < tabs.length) window.fxShow(tabs[i], true);
+  });
+});
+document.querySelectorAll('.fx-zoom').forEach(function (b) {
+  b.addEventListener('click', function () { window.fxOpen(b.getAttribute('data-src'), b.getAttribute('data-cap')); });
+});
+document.querySelectorAll('.fx-lb-x').forEach(function (b) {
+  b.addEventListener('click', function () { document.querySelectorAll('.fx-lb').forEach(function (d) { if (d.open) d.close(); }); });
+});
+document.querySelectorAll('.fx-lb').forEach(function (d) {
+  d.addEventListener('click', function (ev) { if (ev.target === d) d.close(); });
+});
+document.querySelectorAll('.fx-chipb').forEach(function (b) {
+  b.addEventListener('click', function () {
+    window.fxState.st = b.getAttribute('data-st') || '';
+    document.querySelectorAll('.fx-chipb').forEach(function (o) { o.setAttribute('aria-pressed', o === b ? 'true' : 'false'); });
+    dash.draw('rows'); dash.draw('rowcount');
+  });
+});
+document.querySelectorAll('.fx-search').forEach(function (inp) {
+  inp.addEventListener('input', function () { window.fxState.q = inp.value; dash.draw('rows'); dash.draw('rowcount'); });
+});
+(function () {
+  var h = (location.hash || '').replace('#', '');
+  var target = 'pub';
+  if (h) {
+    if (window.FX_TABS.indexOf(h) >= 0) target = h;
+    else {
+      var n = document.getElementById(h);
+      var p = n && n.closest ? n.closest('.fx-panel') : null;
+      if (p) target = p.id;
+    }
+  }
+  window.fxShow(target, false);
+})();
+</script>
+<script>
+fetch('data.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+  .then(function (rows) { dash._load('listup', rows); })
+  .catch(function () { dash._fail('listup'); });
+</script>
+</body>
+</html>
