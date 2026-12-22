@@ -115,6 +115,9 @@ window.dash = (function () {
 .fx-strip{display:block;max-width:1300px;width:100%}
 .fx-strip.fx-lstrip{max-width:760px}
 .fx-strip.fx-one{max-width:360px}
+.fx-shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;max-width:1300px}
+.fx-shot small{display:block;font-size:12px;font-weight:600;color:#868E96;margin-bottom:6px}
+.fx-shot .fx-strip{max-width:none}
 .fx-sec{font-size:16px;font-weight:700;margin:22px 0 4px}
 .fx-secd{font-size:12px;color:#7A7A7A;margin:0 0 8px}
 .fx-tabc{display:inline-block;font-size:11px;font-weight:700;color:#868E96;background:#F1F3F5;border-radius:4px;padding:2px 6px;margin-bottom:6px}
@@ -187,7 +190,7 @@ window.dash = (function () {
   </aside>
   <main class="fx-main">
     <div class="fx-top">
-      <span class="fx-crumb">와이드 폼팩터 951 · 작업영역 리스트업 · 2026.12.18 Figma 기준</span>
+      <span class="fx-crumb">와이드 폼팩터 951 · 작업영역 리스트업 · 2026.12.22 Figma 기준</span>
       <span class="fx-pager"><button type="button" class="fx-pg" data-step="-1" aria-label="이전 페이지">‹ 이전</button><button type="button" class="fx-pg" data-step="1" aria-label="다음 페이지">다음 ›</button></span>
     </div>
 
@@ -502,6 +505,15 @@ window.fxThumb = function (src, cls, cap, alt) {
   return b;
 };
 window.fxStrip = function (s, area, cls) {
+  if (Array.isArray(s.imgs) && s.imgs.length) {
+    var g = window.fxEl('div', 'fx-shots');
+    s.imgs.forEach(function (u, i) {
+      var cap = /시안$/.test(s.label) ? (i ? '스크롤 ' + i : '첫 화면') : '스크롤 ' + (i + 1);
+      var f = window.fxEl('div', 'fx-shot'); f.appendChild(window.fxEl('small', '', cap));
+      f.appendChild(window.fxStrip({ label: s.label + ' · ' + cap, desc: s.desc, img: u }, area, cls)); g.appendChild(f);
+    });
+    return g;
+  }
   if (!window.fxSafeImg(s.img)) return window.fxEl('span', 'fx-no-c', '캡처 없음');
   var b = window.fxEl('button', 'fx-img fx-strip ' + (cls || '')); b.type = 'button'; b.setAttribute('aria-label', s.label + ' 크게 보기');
   var im = document.createElement('img'); im.alt = s.label + ' · ' + s.desc; im.loading = 'lazy';
